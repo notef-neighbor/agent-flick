@@ -1,0 +1,38 @@
+# M5Stack Stack-Chan (CoreS3 Edition: 16 MB Flash, 8 MB Quad PSRAM) + AgentFlick / Adv Pilot BLE HID bridge +
+# GC0308 Front Camera + Hands-Free "Hey Muse" Wake Word + Live Voice Calls (Spoken Muse Replies!).
+# Load after:
+#   $MUSE_SDK/sdkconfig.defaults
+#   $MUSE_SDK/devices/sdkconfig.muse
+#   $MUSE_SDK/devices/sdkconfig.muse-m5stack-stackchan
+#   $PWD/sdkconfig.advpilot
+# Spoken replies on the gadget (components/advpilot_tts): the table with room for sanoTTS-jp's weights and dictionary.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_muse_tts.csv"
+CONFIG_ADVPILOT_LOCAL_TTS=y
+CONFIG_ADVPILOT_REQUIRE_ARM=n
+CONFIG_ADVPILOT_STACKCHAN_CAMERA=y
+# Keep BLE controller in flash and move >512B allocations / setup tasks to PSRAM so internal DMA RAM
+# stays roomy for Wi-Fi + BLE + GC0308 DVP camera + ExecuTorch "Hey Muse" + Live Voice Calls simultaneously.
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT=10
+CONFIG_BT_NIMBLE_MSYS_2_BLOCK_COUNT=10
+CONFIG_HOMEHUB_SETUP_TASKS_IN_PSRAM=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=512
+# Live two-way voice calls with Muse (Stack-Chan SPEAKS replies out loud through its speaker!)
+CONFIG_MUSE_REALTIME_VOICE=y
+CONFIG_MUSE_REALTIME_VOICE_GREETING=y
+# Muse refuses live calls from this gadget (HTTP 404 on /voice/realtime, 2026-12-14): a tap says "Hold to talk"
+# instead of starting a call that fails. Calls stay built in for their app ID, which voice notes go with too.
+# CONFIG_MUSE_REALTIME_VOICE_TAP_CALL is not set
+# Built-in CoreS3 GC0308 DVP front camera (320x240 YUYV -> JPEG)
+CONFIG_ESP_VIDEO_ENABLE_DVP_VIDEO_DEVICE=y
+CONFIG_CAMERA_GC0308=y
+CONFIG_CAMERA_GC0308_AUTO_DETECT_DVP_INTERFACE_SENSOR=y
+CONFIG_CAMERA_GC0308_DVP_YUV422_YUYV_320X240_20FPS=y
+CONFIG_CAMERA_GC0308_DVP_DEFAULT_FMT_YUV422_YUYV_320X240_20FPS=y
+CONFIG_CAMERA_GC0308_DVP_YUV422_YUYV_640X480_16FPS=n
+# Hands-free "Hey Muse" wake word (ExecuTorch + ESP-NN)
+CONFIG_MUSE_WAKEWORD_ENABLE=y
+CONFIG_MUSE_WAKEWORD_SENSITIVITY_HIGH=y
+# CONFIG_ET_OPTIMIZE_SIZE is not set
+# CONFIG_ET_ENABLE_LOGGING is not set
+# CONFIG_ESPNN_DELEGATE_CONSTANTS_TO_PSRAM is not set

@@ -1,0 +1,38 @@
+menu "Adv Pilot bridge"
+
+    config ADVPILOT_BRIDGE
+        bool "Bluetooth mouse + keyboard for the phone and the Adv Pilot app's command link"
+        depends on BT_NIMBLE_ENABLED && MUSE_ENABLED
+        default n
+
+    config ADVPILOT_REMOTE_HID
+        bool "Offer the low-level hid.* commands to Muse (mode 3)"
+        depends on ADVPILOT_BRIDGE
+        default n
+        help
+            Off, Muse only gets iphone.run / iphone.status: every action is then carried out and checked
+            by the Adv Pilot app on the phone. On, Muse can also move the pointer and press keys itself,
+            which only makes sense when something else shows it the phone's screen.
+
+    config ADVPILOT_REQUIRE_ARM
+        bool "Require a recent talk-button press before Muse commands run"
+        depends on ADVPILOT_BRIDGE
+        default n
+        help
+            Off by default so Muse voice and app requests work directly without blocking on a talk-key timer.
+
+    config ADVPILOT_STACKCHAN_CAMERA
+        bool "Enable built-in CoreS3 GC0308 camera (camera.capture Muse command)"
+        depends on ADVPILOT_BRIDGE && (MUSE_BOARD_M5STACK_STACKCHAN || MUSE_BOARD_M5STACK_CORES3)
+        default y
+        help
+            Captures still JPEG frames from the M5Stack CoreS3 / Stack-Chan front GC0308 camera via
+            esp_video + esp_new_jpeg and exposes them as the Muse camera.capture command.
+
+    config ADVPILOT_ARM_SECONDS
+        int "Seconds a talk press keeps remote operation allowed"
+        depends on ADVPILOT_BRIDGE
+        range 30 900
+        default 120
+
+endmenu

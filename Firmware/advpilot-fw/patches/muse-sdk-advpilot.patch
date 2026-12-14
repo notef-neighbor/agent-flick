@@ -1,0 +1,389 @@
+diff --git a/esp32/components/muse/CMakeLists.txt b/esp32/components/muse/CMakeLists.txt
+index 3666086..46ebe70 100644
+--- a/esp32/components/muse/CMakeLists.txt
++++ b/esp32/components/muse/CMakeLists.txt
+@@ -109,7 +109,7 @@ if(CONFIG_MUSE_ENABLED)
+         list(APPEND srcs "muse_lv_mem.c")
+     endif()
+     if(CONFIG_MUSE_HATCH)
+-        list(APPEND srcs "muse_chat.c" "muse_account_api.c" "muse_chat_session.cpp" "muse_options_json.c")
++        list(APPEND srcs "muse_chat.c" "muse_account_api.c" "muse_chat_session.cpp" "muse_local_tts_weak.c" "muse_options_json.c")
+         list(APPEND embed "test_reply.mp3")   # muse_hatch_mp3_selftest
+         if(CONFIG_MUSE_RESEND_NOTES)
+             list(APPEND srcs "muse_resend.c")   # when a note that didn't send goes again
+@@ -375,7 +375,7 @@ if(CONFIG_MUSE_ENABLED)
+ elseif(CONFIG_HOMEHUB_VOICE)
+     # The Voice PE board uses just the Muse voice session; the project's main/
+     # voice_muse_chat.c stands in for the Muse settings, Wi-Fi and Link hooks.
+-    list(APPEND srcs "muse_chat.c" "muse_account_api.c" "muse_chat_session.cpp" "muse_chat_text.c" "muse_text.c")
++    list(APPEND srcs "muse_chat.c" "muse_account_api.c" "muse_chat_session.cpp" "muse_local_tts_weak.c" "muse_chat_text.c" "muse_text.c")
+     # The shared session handles option events even without a touchscreen.
+     list(APPEND srcs "muse_options.c" "muse_options_json.c")
+     list(APPEND embed "test_reply.mp3")
+diff --git a/esp32/components/muse/Kconfig b/esp32/components/muse/Kconfig
+index 57d15dd..e7994f7 100644
+--- a/esp32/components/muse/Kconfig
++++ b/esp32/components/muse/Kconfig
+@@ -902,6 +902,17 @@ if MUSE_REALTIME_VOICE
+         bool "Muse says hello when a call starts"
+         default n
+ 
++    config MUSE_REALTIME_VOICE_TAP_CALL
++        bool "A tap on the talk button starts a call"
++        depends on MUSE_REALTIME_VOICE
++        default y
++        help
++            Off: a tap only says "Hold to talk" and holding sends a voice
++            note, as in a build without calls, while the session still
++            connects with the calls' app ID (voice notes and typed turns
++            go with it). For a Muse VM that refuses calls (HTTP 404 on
++            /voice/realtime: "MUSE DIDN'T TAKE THE CALL").
++
+     config MUSE_REALTIME_VOICE_AEC_DUPLEX
+         bool "Keep the mic open while Muse talks if echo is cancelled"
+         depends on HOMEHUB_VOICE
+diff --git a/esp32/components/muse/muse_chat_session.cpp b/esp32/components/muse/muse_chat_session.cpp
+index 0fc128a..9ef34c0 100644
+--- a/esp32/components/muse/muse_chat_session.cpp
++++ b/esp32/components/muse/muse_chat_session.cpp
+@@ -83,6 +83,7 @@ extern "C" {
+ #include "muse_wifi.h"
+ }
+ #include "muse_chat_priv.h"
++#include "muse_local_tts.h"
+ #include "muse_options.h"
+ #include "sdkconfig.h"
+ #if CONFIG_MUSE_REALTIME_VOICE
+@@ -331,6 +332,7 @@ struct turn_t {
+     /* TTS */
+     int tts_msg;             /* message being fetched (or shown, speaker off), or -1 */
+     bool silent;             /* speaker off: tts_msg is paced by silence, not fetched */
++    bool local;              /* tts_msg is spoken by the gadget's own TTS (muse_local_tts.h) */
+     uint8_t *mp3;            /* MP3_BUF */
+     size_t mp3_len;
+     bool mp3_ended;
+@@ -390,6 +392,9 @@ static bool open_note(void);
+ static void log_marks(void);
+ static int16_t *s_pcm;       /* MINIMP3_MAX_SAMPLES_PER_FRAME */
+ static int16_t *s_pcm16;     /* resampled output */
++/* Frames taken from the gadget's own TTS at a time: within s_pcm, and its
++ * resampled output (down to 16 kHz) within s_pcm16. */
++#define LOCAL_TTS_CHUNK 1024
+ static int64_t s_last_seq;
+ static int64_t s_last_row_seq;   /* message rows are numbered in the chat's own order, apart from live events */
+ 
+@@ -1372,6 +1377,10 @@ static void turn_finish(void)
+     s_turn.dict_id = s_turn.chat_id = 0;
+     s_turn.tts_msg = -1;
+     s_turn.silent = false;
++    if (s_turn.local) {
++        muse_local_tts_stop();
++        s_turn.local = false;
++    }
+     s_turn.mp3_len = 0;
+ #if CONFIG_MUSE_PHOTO_NOTES
+     free(s_turn.photo);   /* never sent: the note was cancelled, failed or replaced */
+@@ -2649,6 +2658,18 @@ static void start_tts(void)
+         m.pcm_frames = (uint32_t)(shown * MIC_RATE / TEXT_CHARS_PER_S);
+         m.tts = TTS_ACTIVE;
+         s_turn.tts_msg = i;
++        /* The gadget's own TTS, when it takes the text: its PCM goes the way an
++         * MP3's would (decode()), and the captions follow it. */
++        s_turn.local = !s_turn.text && s_turn.texts && muse_local_tts_start(s_turn.texts + i * TEXT_MAX, shown);
++        if (s_turn.local) {
++            s_turn.silent = false;
++            s_turn.mp3_len = 0;
++            s_turn.down_rate = muse_local_tts_rate();
++            resampler_init(&s_turn.down, s_turn.down_rate, MIC_RATE);
++            ESP_LOGI(TAG, "showing message %s (%u chars), spoken on the gadget", m.id, (unsigned)m.len);
++            show_reply_start(m);
++            return;
++        }
+         s_turn.silent = true;
+ #if CONFIG_MUSE_BOARD_WXM_WG1200
+         s_turn.pace_us = now_us();
+@@ -2733,6 +2754,37 @@ static void pace_silently(void)
+     }
+ }
+ 
++/* Moves the gadget's own TTS output into the reply buffer while it has room;
++ * the message ends once the TTS says it has nothing more. */
++static void speak_locally(void)
++{
++    msg_t &m = s_turn.msgs[s_turn.tts_msg];
++    bool done = false;
++    while (xStreamBufferSpacesAvailable(s_out) >= (LOCAL_TTS_CHUNK + 8) * sizeof(int16_t)) {
++        size_t got = muse_local_tts_read(s_pcm, LOCAL_TTS_CHUNK, &done);
++        if (!got) {
++            break;
++        }
++        size_t n = resample(&s_turn.down, s_pcm, got, s_pcm16);
++        if (s_turn.gen == s_gen.load()) {
++            mark(M_AUDIO);
++            xStreamBufferSend(s_out, s_pcm16, n * sizeof(int16_t), 0);
++        }
++        s_turn.pcm_out += n;
++    }
++    if (done) {
++        s_turn.local = false;
++        if (s_turn.pcm_out == m.pcm_start) {
++            s_turn.silent = true;   /* nothing of it could be said: shown at reading pace, as without the TTS */
++            return;
++        }
++        m.pcm_end = s_turn.pcm_out;
++        m.pcm_frames = s_turn.pcm_out - m.pcm_start;
++        m.tts = TTS_FINISHED;
++        s_turn.tts_msg = -1;
++    }
++}
++
+ /* Decodes buffered MP3 while the reply buffer has room. */
+ static void decode(void)
+ {
+@@ -2743,6 +2795,10 @@ static void decode(void)
+         pace_silently();
+         return;
+     }
++    if (s_turn.local) {
++        speak_locally();
++        return;
++    }
+     /*
+      * minimp3 only takes a frame once it can see the next one's header. Given
+      * less, it resets and says to skip all of it, which drops speech and clicks.
+diff --git a/esp32/components/muse/muse_local_tts.h b/esp32/components/muse/muse_local_tts.h
+new file mode 100644
+index 0000000..b04ea9e
+--- /dev/null
++++ b/esp32/components/muse/muse_local_tts.h
+@@ -0,0 +1,34 @@
++/*
++ * The gadget's own text-to-speech, for replies Muse sends as text (all of a
++ * gadget's replies outside live calls). A product component provides these;
++ * without one the weak defaults below take no text, and replies are shown at
++ * reading pace with silence, as before.
++ *
++ * Called on the chat session task: start and stop must not block, and read
++ * hands out what has been synthesized so far.
++ */
++#pragma once
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/* Takes a reply's text (UTF-8, len bytes, not NUL-terminated) and starts
++ * speaking it; false leaves the reply to the silent captions. A start while
++ * one is running replaces it. */
++bool muse_local_tts_start(const char *text, size_t len);
++/* Up to max mono 16-bit frames at muse_local_tts_rate(). *done becomes true
++ * once everything of the text has been handed out. */
++size_t muse_local_tts_read(int16_t *pcm, size_t max, bool *done);
++/* Drops the text being spoken (the turn was cancelled or replaced). */
++void muse_local_tts_stop(void);
++/* The sample rate of what read hands out. */
++int muse_local_tts_rate(void);
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/esp32/components/muse/muse_local_tts_weak.c b/esp32/components/muse/muse_local_tts_weak.c
+new file mode 100644
+index 0000000..3919779
+--- /dev/null
++++ b/esp32/components/muse/muse_local_tts_weak.c
+@@ -0,0 +1,26 @@
++/* The defaults when no product component speaks replies (muse_local_tts.h). */
++#include "muse_local_tts.h"
++
++__attribute__((weak)) bool muse_local_tts_start(const char *text, size_t len)
++{
++    (void)text;
++    (void)len;
++    return false;
++}
++
++__attribute__((weak)) size_t muse_local_tts_read(int16_t *pcm, size_t max, bool *done)
++{
++    (void)pcm;
++    (void)max;
++    *done = true;
++    return 0;
++}
++
++__attribute__((weak)) void muse_local_tts_stop(void)
++{
++}
++
++__attribute__((weak)) int muse_local_tts_rate(void)
++{
++    return 16000;
++}
+diff --git a/esp32/components/muse/muse_ui.c b/esp32/components/muse/muse_ui.c
+index 7fc17c4..24e8b36 100644
+--- a/esp32/components/muse/muse_ui.c
++++ b/esp32/components/muse/muse_ui.c
+@@ -1055,6 +1055,118 @@ static void on_touch_mic(lv_event_t *e)
+     }
+ }
+ 
++/*
++ * Muse's face as one big talk button, on boards whose only on-screen talk
++ * control is the small mic icon (touch_talk without the v1.0 home): a hold on
++ * Muse sends a voice note and a tap does what a tap on the icon does (a live
++ * call, or the "Hold to talk" hint without tap-to-call). Nothing reaches the
++ * voice task until the touch has shown which of the two it is, so a swipe
++ * across the face (to another page, or the volume) never opens the mic and
++ * never ends a call.
++ */
++/* A finger held still this long talks. A swipe's finger moves well before:
++ * 250 ms (the voice task's own threshold) took a swipe that started with a
++ * short rest for a hold, and the page no longer turned. */
++#define FACE_HOLD_MS 400
++/* Pixels the finger may drift before the touch counts as a swipe: a resting
++ * finger wanders 2-4 px; LVGL starts a scroll at 10. */
++#define FACE_STILL_PX 8
++#define FACE_TAP_MS 60     /* a tap's release goes out this much after its press: two separate input polls */
++static struct {
++    bool down, cancelled, sent;
++    uint32_t t0;
++    lv_point_t at;
++} s_face_talk;
++static lv_timer_t *s_face_tap_timer;
++
++static void face_tap_release(lv_timer_t *t)
++{
++    (void)t;
++    s_face_tap_timer = NULL;
++    muse_input_touch_talk(false);
++}
++
++static bool face_swiped(void)
++{
++    return muse_ui_touch_swiped() || s_volume_swipe.claimed || s_volume_swiping;
++}
++
++static bool face_moved(void)
++{
++    lv_indev_t *indev = lv_indev_active();
++    if (!indev) {
++        return false;
++    }
++    lv_point_t p;
++    lv_indev_get_point(indev, &p);
++    return LV_ABS(p.x - s_face_talk.at.x) > FACE_STILL_PX || LV_ABS(p.y - s_face_talk.at.y) > FACE_STILL_PX;
++}
++
++static void face_talk_press(void)
++{
++    if (muse_touch_real()) {
++        muse_input_press(MUSE_PRESS_PANEL);
++    }
++    muse_input_touch_talk(true);
++}
++
++static void on_face_talk(lv_event_t *e)
++{
++    lv_event_code_t code = lv_event_get_code(e);
++    switch (code) {
++    case LV_EVENT_PRESSED:
++        s_face_talk.down = s_face_talk.sent = s_face_talk.cancelled = false;
++        if (!muse_input_talk_ok(muse_touch_real())) {
++            ESP_LOGW(TAG, "face: a bench press: real press needed");
++            break;
++        }
++        if (s_face_tap_timer) {
++            break;   /* the last tap's release is still on its way */
++        }
++        s_face_talk.down = true;
++        s_face_talk.t0 = lv_tick_get();
++        s_face_talk.at = (lv_point_t){ 0 };
++        if (lv_indev_active()) {
++            lv_indev_get_point(lv_indev_active(), &s_face_talk.at);
++        }
++        break;
++    case LV_EVENT_PRESSING:
++        if (!s_face_talk.down || s_face_talk.cancelled || s_face_talk.sent) {
++            break;
++        }
++        if (face_swiped() || face_moved()) {
++            s_face_talk.cancelled = true;
++            ESP_LOGI(TAG, "face: the finger moved, a swipe: no talk");
++        } else if (lv_tick_elaps(s_face_talk.t0) >= FACE_HOLD_MS) {
++            s_face_talk.sent = true;
++            s_touch_talk_down = true;   /* the face stays put until the lift */
++            update_tileview_swipe();
++            face_talk_press();
++            ESP_LOGI(TAG, "face: held, talking until the lift");
++        }
++        break;
++    case LV_EVENT_RELEASED:
++    case LV_EVENT_PRESS_LOST:
++        if (!s_face_talk.down) {
++            break;
++        }
++        s_face_talk.down = false;
++        if (s_face_talk.sent) {
++            muse_input_touch_talk(false);
++            s_touch_talk_down = false;
++            update_tileview_swipe();
++        } else if (code == LV_EVENT_RELEASED && !s_face_talk.cancelled && !face_swiped() && !face_moved()) {
++            ESP_LOGI(TAG, "face: a tap, as on the mic");
++            face_talk_press();
++            s_face_tap_timer = lv_timer_create(face_tap_release, FACE_TAP_MS, NULL);
++            lv_timer_set_repeat_count(s_face_tap_timer, 1);
++        }
++        break;
++    default:
++        break;
++    }
++}
++
+ /* Icons beside the physical buttons, in place of an instruction caption. */
+ static void build_button_icons(lv_obj_t *face)
+ {
+@@ -1065,7 +1177,7 @@ static void build_button_icons(lv_obj_t *face)
+     set_mic_color(COLOR_DIM);
+     if (muse_board->touch_talk) {
+         lv_obj_add_flag(s_mic_icon, LV_OBJ_FLAG_CLICKABLE);
+-        lv_obj_set_ext_click_area(s_mic_icon, 12);
++        lv_obj_set_ext_click_area(s_mic_icon, 20);
+         for (uint32_t i = 0; i < lv_obj_get_child_count(s_mic_icon); i++) {
+             lv_obj_remove_flag(lv_obj_get_child(s_mic_icon, i), LV_OBJ_FLAG_CLICKABLE);
+         }
+@@ -2107,6 +2219,9 @@ static void build_screen(void)
+     if (muse_board->touch && muse_board->audio_init && !s_home) {   /* not on the v1.0 home: see build_screen's face */
+         lv_obj_add_event_cb(s_canvas, on_volume_swipe, LV_EVENT_ALL, NULL);
+     }
++    if (muse_board->touch_talk && !s_home) {
++        lv_obj_add_event_cb(s_canvas, on_face_talk, LV_EVENT_ALL, NULL);
++    }
+     if (s_ring) {
+         /* The canvas's black corners reach the bezel; keep the ring on top. */
+         lv_obj_move_foreground(s_ring);
+diff --git a/esp32/components/muse/muse_voice.c b/esp32/components/muse/muse_voice.c
+index fe845e7..7d2aa91 100644
+--- a/esp32/components/muse/muse_voice.c
++++ b/esp32/components/muse/muse_voice.c
+@@ -2829,7 +2829,7 @@ static void voice_task(void *arg)
+                      * happy bounce, no hint. */
+                     muse_state_make_happy();
+                     go_idle("");
+-#if CONFIG_MUSE_REALTIME_VOICE && !CONFIG_MUSE_BOARD_M5STACK_STOPWATCH_FAMILY
++#if CONFIG_MUSE_REALTIME_VOICE && CONFIG_MUSE_REALTIME_VOICE_TAP_CALL && !CONFIG_MUSE_BOARD_M5STACK_STOPWATCH_FAMILY
+                 /* Other boards retain tap-to-call beside holding for a note,
+                  * for a press still of this input epoch (#311), over Wi-Fi. */
+                 } else if (wifi_route && s_press_input_epoch == muse_input_call_epoch() &&
+@@ -2958,7 +2958,7 @@ static void voice_task(void *arg)
+                 go_idle("Microphone error, try again");   /* never a tap (#311) */
+                 continue;
+             }
+-#if CONFIG_MUSE_REALTIME_VOICE && !CONFIG_MUSE_BOARD_M5STACK_STOPWATCH_FAMILY
++#if CONFIG_MUSE_REALTIME_VOICE && CONFIG_MUSE_REALTIME_VOICE_TAP_CALL && !CONFIG_MUSE_BOARD_M5STACK_STOPWATCH_FAMILY
+             /* Other boards retain tap-to-call beside holding for a note, for
+              * a press still of this input epoch (#311). */
+             if (s_press_input_epoch == muse_input_call_epoch() && muse_voice_call_ready()) {

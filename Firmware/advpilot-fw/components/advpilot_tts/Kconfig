@@ -1,0 +1,14 @@
+menu "Adv Pilot: spoken replies"
+
+    config ADVPILOT_LOCAL_TTS
+        bool "Speak Muse's text replies on the gadget (sanoTTS-jp)"
+        depends on SPIRAM
+        default n
+        help
+            Muse answers a gadget's voice notes with text only. With this on,
+            the replies are read out with sanoTTS-jp, a small Japanese TTS
+            that runs on the ESP32-S3, kanji included. Needs fetch-sanotts.sh,
+            the partitions_muse_tts.csv table and its model and dictionary
+            written to flash (build-stackchan.sh flash-tts).
+
+endmenu

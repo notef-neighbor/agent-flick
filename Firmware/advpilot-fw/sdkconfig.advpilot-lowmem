@@ -1,0 +1,12 @@
+# Experiment for the Wi-Fi profile: give internal RAM back while Bluetooth stays up beside Wi-Fi.
+# The controller's code from flash instead of RAM (Espressif: "saving over 20K bytes", slower Bluetooth).
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+# One connection and one advertiser are all this gadget ever has.
+CONFIG_BT_CTRL_BLE_MAX_ACT=2
+# HID reports and short text lines only: a third fewer host buffers than the board's overlay.
+CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT=8
+CONFIG_BT_NIMBLE_MSYS_2_BLOCK_COUNT=8
+CONFIG_BT_NIMBLE_TRANSPORT_ACL_FROM_LL_COUNT=8
+CONFIG_BT_NIMBLE_TRANSPORT_EVT_COUNT=12
+# iPhones pair with LE Secure Connections; legacy pairing is not needed.
+CONFIG_BT_NIMBLE_SM_LEGACY=n

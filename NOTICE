@@ -1,0 +1,16 @@
+AgentFlick
+Copyright 2026 notef
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software translated from the Muse Gadget SDK
+(https://github.com/facebookincubator/muse-gadget-sdk, commit 6a1630e),
+Copyright (c) Meta Platforms, Inc. and affiliates,
+licensed under the Apache License, Version 2.0.
+
+This product includes software adapted from ESP32 iPhone Agent
+(https://github.com/onehumanbeing/esp32-iphone-agent, commit 5e47d3b),
+Copyright (c) 2026 Henry Yuan, licensed under the MIT License.
+Based on ESP32 iPhone Agent by Henry Yuan.
+
+See THIRD_PARTY_NOTICES.md for details and the full MIT License text.

@@ -1,0 +1,13 @@
+# Adv Pilot bridge on the Cardputer ADV. Load after the SDK's sdkconfig.defaults, devices/sdkconfig.muse and
+# devices/sdkconfig.muse-m5stack-cardputer-adv (and, for the Bluetooth-only profile, sdkconfig.advpilot-ble).
+CONFIG_ADVPILOT_BRIDGE=y
+CONFIG_MUSE_DEVICE_GUIDE="guide/advpilot.md"
+# HID bonds: NimBLE's security manager with bonding, kept in NVS.
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# The phone, a replacement phone and one spare: the SDK's default.
+CONFIG_BT_NIMBLE_MAX_BONDS=3
+# Bonding with an iPhone overflowed the 4 KB host stack on the SDK's own HID build (devices/sdkconfig.muse-hid).
+CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=8192
+# One bonded phone keeps about 8 subscriptions here (3 HID reports, reply, status, Service Changed, spare).
+CONFIG_BT_NIMBLE_MAX_CCCDS=24

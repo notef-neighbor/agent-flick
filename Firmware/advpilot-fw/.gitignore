@@ -1,0 +1,12 @@
+build*/
+managed_components/
+dependencies.lock
+dev_signing_key.pem
+sdkconfig
+sdkconfig.old
+third_party/
+# Flash backups hold the SDK token, Wi-Fi credentials and BLE keys.
+*.bin
+*.sha256
+backups/
+*.pem

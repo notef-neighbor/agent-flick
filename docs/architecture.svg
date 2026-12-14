@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" width="720" height="310" role="img" aria-label="AgentFlick architecture: Muse AI, iPhone AgentFlick app, and ESP32/Cardputer BLE HID">
+  <defs>
+    <marker id="arr-see" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-act" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arr-ble" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="720" height="310" rx="16" fill="#0f172a"/>
+  <rect x="0.75" y="0.75" width="718.5" height="308.5" rx="15.25" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="24" y="34" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="15" font-weight="700">AgentFlick × AI Agent (Muse) × BLE HID</text>
+  <rect x="524" y="16" width="172" height="24" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <circle cx="539" cy="28" r="4" fill="#34d399"/>
+  <text x="550" y="32" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="11" font-weight="600">No Mac / No Jailbreak</text>
+
+  <!-- NODE 1: AI Agent (Muse) -->
+  <g transform="translate(20, 62)">
+    <rect width="160" height="196" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <circle cx="30" cy="30" r="13" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+    <path d="M30 21.5 L32.2 27.8 L38.5 30 L32.2 32.2 L30 38.5 L27.8 32.2 L21.5 30 L27.8 27.8 Z" fill="#a78bfa"/>
+    <text x="50" y="28" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="13.5" font-weight="700">Muse (AI)</text>
+    <text x="50" y="43" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.5">頭脳・判断役</text>
+
+    <line x1="14" y1="58" x2="146" y2="58" stroke="#334155" stroke-width="1"/>
+    <text x="14" y="78" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="11" font-weight="600">Observe → Act</text>
+    <text x="14" y="98" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">• 静止画とOCR座標を見て</text>
+    <text x="22" y="114" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">画面の状況を理解</text>
+    <text x="14" y="135" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">• タップ座標や日本語/絵文字</text>
+    <text x="22" y="151" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">入力コマンドを指示</text>
+    <rect x="12" y="166" width="136" height="18" rx="5" fill="#0f172a"/>
+    <text x="80" y="178.5" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.2">iPhone / Android / Mac から指示</text>
+  </g>
+
+  <!-- NODE 2: iPhone -->
+  <g transform="translate(260, 50)">
+    <rect width="200" height="226" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+    <rect x="80" y="8" width="40" height="5" rx="2.5" fill="#475569"/>
+    <text x="100" y="31" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="13.5" font-weight="700">iPhone 本体</text>
+
+    <!-- Sub-box A: AgentFlick -->
+    <rect x="12" y="42" width="176" height="82" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="22" y="61" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="11.5" font-weight="700">AgentFlick（目と司令塔）</text>
+    <text x="22" y="79" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10">• Muse ガジェット直接接続</text>
+    <text x="22" y="95" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10">• 静止画1枚(JPEG)＋OCR抽出</text>
+    <text x="22" y="111" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10">• BLE経由で物理操作を指令</text>
+
+    <text x="100" y="140" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5">▲ ScreenCaptureKit（最新1枚のみ）</text>
+
+    <!-- Sub-box B: Target Apps -->
+    <rect x="12" y="149" width="176" height="63" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.3"/>
+    <text x="22" y="168" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="11.5" font-weight="700">任意の iPhone アプリ</text>
+    <text x="22" y="185" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10">LINE / メモ / Safari / 設定 など</text>
+    <text x="22" y="201" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5" font-weight="600">外付けマウス＆キーボードで動作</text>
+  </g>
+
+  <!-- NODE 3: ESP32 / Cardputer ADV -->
+  <g transform="translate(540, 74)">
+    <rect width="160" height="176" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <rect x="14" y="16" width="28" height="24" rx="5" fill="#0f172a" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="19" y="21" width="5" height="4" rx="1" fill="#34d399"/>
+    <rect x="26" y="21" width="5" height="4" rx="1" fill="#34d399"/>
+    <rect x="33" y="21" width="4" height="4" rx="1" fill="#34d399"/>
+    <rect x="20" y="28" width="16" height="4" rx="1" fill="#34d399"/>
+
+    <text x="48" y="26" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="12.5" font-weight="700">ESP32 / Cardputer</text>
+    <text x="48" y="40" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">手足（BLE HID）</text>
+
+    <line x1="14" y1="53" x2="146" y2="53" stroke="#334155" stroke-width="1"/>
+    <text x="14" y="72" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="11" font-weight="600">Bluetooth 入力専用</text>
+    <text x="14" y="90" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">• マウス移動・クリック</text>
+    <text x="14" y="106" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10.2">• フリック・キー入力</text>
+
+    <rect x="10" y="122" width="140" height="38" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="1"/>
+    <text x="80" y="137" text-anchor="middle" fill="#fbbf24" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5" font-weight="700">画面・AI は一切通らない</text>
+    <text x="80" y="151" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="8.8">指示された物理入力を返すだけ</text>
+  </g>
+
+  <!-- ARROW 1: AgentFlick -> Muse (① 見る) -->
+  <path d="M 271 106 C 240 90, 210 90, 183 108" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-see)"/>
+  <rect x="184" y="64" width="72" height="19" rx="9.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="220" y="77" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10" font-weight="700">① 見る</text>
+  <text x="220" y="123" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5">静止画1枚+OCR</text>
+
+  <!-- ARROW 2: Muse -> AgentFlick (② 決める) -->
+  <path d="M 180 162 C 210 178, 240 174, 268 150" fill="none" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arr-act)"/>
+  <rect x="184" y="196" width="72" height="19" rx="9.5" fill="#0f172a" stroke="#a78bfa" stroke-width="1"/>
+  <text x="220" y="209" text-anchor="middle" fill="#a78bfa" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10" font-weight="700">② 決める</text>
+  <text x="220" y="186" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5">操作コマンド</text>
+  <text x="220" y="147" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="8.8">Wi-Fi / 5G Noise XX</text>
+
+  <!-- ARROW 3a: AgentFlick -> Cardputer (③ 触る BLE 命令) -->
+  <path d="M 448 124 C 478 112, 508 112, 537 124" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ble)"/>
+  <rect x="464" y="84" width="72" height="19" rx="9.5" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <text x="500" y="97" text-anchor="middle" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10" font-weight="700">③ 触る</text>
+  <text x="500" y="138" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5">BLE 命令</text>
+
+  <!-- ARROW 3b: Cardputer -> iPhone Target Apps (Bluetooth HID) -->
+  <path d="M 540 212 C 510 226, 480 226, 451 214" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ble)"/>
+  <text x="500" y="200" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5">マウス / キー入力</text>
+  <text x="500" y="236" text-anchor="middle" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="9.5" font-weight="600">Bluetooth HID</text>
+
+  <!-- Footer -->
+  <text x="360" y="294" text-anchor="middle" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif" font-size="10">ScreenCaptureKit stays on-device (latest frame only; no video saved). Images are sent only on agent tool call.</text>
+</svg>

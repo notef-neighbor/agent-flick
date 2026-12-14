@@ -1,0 +1,16 @@
+# The TTS core's and the kanji analysis's zero-initialized statics go to PSRAM: internal RAM is shared by Wi-Fi, BLE,
+# the camera and the wake word, and the TTS works from its PSRAM arena anyway.
+[scheme:advp_tts_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:advp_tts_core]
+archive: libsaanotts_core.a
+entries:
+    * (advp_tts_extram_bss)
+
+[mapping:advp_tts]
+archive: libadvpilot_tts.a
+entries:
+    * (advp_tts_extram_bss)

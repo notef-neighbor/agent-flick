@@ -1,0 +1,25 @@
+name: AdvPilotAutomation
+options:
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+targets:
+  AdvPilotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  AdvPilotUITests:
+    build:
+      targets:
+        AdvPilotUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - AdvPilotUITests

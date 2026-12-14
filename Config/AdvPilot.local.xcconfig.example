@@ -1,0 +1,4 @@
+// Config/AdvPilot.local.xcconfig にコピーして値を書く（git には入れない）。
+// xcconfig では // がコメントになるため、URL は $() で区切って書く。
+ADVPILOT_BRIDGE_ORIGIN = https:/$()/bridge.example.com
+ADVPILOT_BRIDGE_GATEWAY_HEADER = X-Gateway-Authorization

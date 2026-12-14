@@ -1,0 +1,2 @@
+# Mode 3 experiment: also offer hid.* to Muse.
+CONFIG_ADVPILOT_REMOTE_HID=y

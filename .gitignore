@@ -1,0 +1,11 @@
+.DS_Store
+xcuserdata/
+build/
+DerivedData/
+*.xcresult
+.build/
+Automation/*.xcodeproj
+Config/local.env
+Config/AdvPilot.local.xcconfig
+Config/muse-pairing.json
+Config/muse-sdk-token
