@@ -1,3 +1,6 @@
+> **移りました / Moved:** このリポジトリは **MuseDive for iPhone** として [notef-neighbor/musedive-iphone](https://github.com/notef-neighbor/musedive-iphone) に移りました。今後の更新はそちらで行います。ここは読み取り専用で残します。
+> This project now lives at [notef-neighbor/musedive-iphone](https://github.com/notef-neighbor/musedive-iphone). This repository is archived.
+
 # AgentFlick
 
 **Let your own AI agent (Muse, etc.) visually see and physically operate any app on your iPhone — with no Mac at runtime and no jailbreak.**
